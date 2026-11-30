@@ -31,7 +31,7 @@ on:
         description: "自定义内核版本名"
         required: false
         type: string
-        default: "CortexEvo-GKI-V1.0.0"
+        default: "-CortexEvo-V1"
 
       build_time:
         description: "自定义构建时间 (留空=自动获取当前北京时间)"
