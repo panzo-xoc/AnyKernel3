@@ -632,6 +632,22 @@ jobs:
             echo "KSU_LATEST_COMMIT_DATE=未知" >> $GITHUB_ENV
           fi
 
+      - name: 应用性能调优补丁
+        working-directory: ${{ env.KERNEL_ROOT }}/common
+        run: |
+          echo "=== Scheduler ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_sched.py"
+          echo "=== VM / Memory ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_vm.py"
+          echo "=== I/O ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_io.py"
+          echo "=== Writeback ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_writeback.py"
+          echo "=== CPUFreq Schedutil ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_schedutil.py"
+          echo "=== uClamp check ==="
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_uclamp.py"
+
       # 在内核源码和 KSU 准备完成后再获取 SUSFS，避免在前期集中拉取。
       - name: 克隆 SUSFS 源码
         if: inputs.enable_susfs && inputs.ksu_mode != '禁用KSU'
