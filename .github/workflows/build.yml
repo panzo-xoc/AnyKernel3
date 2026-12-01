@@ -654,6 +654,18 @@ jobs:
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_cpufreq_lock.py"
           echo "=== GPU Freq Lock ==="
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_gpu_freq.py" 
+          
+
+      - name: 注入 CortexVoid-Kernel 模块
+        run: |
+         MODULE_DIR="$KERNEL_ROOT/common/drivers/misc/perf_patches"
+         mkdir -p "$MODULE_DIR"
+         cp "$GITHUB_WORKSPACE/perf_patches/cortex_pref.c" "$MODULE_DIR/"
+         cat > "$MODULE_DIR/Makefile" << 'EOF'
+         obj-$(CONFIG_PERF_THERMAL) += CortexVoid-Kernel.o
+         EOF
+         echo "obj-y += perf_patches/" >> "$KERNEL_ROOT/common/drivers/misc/Makefile"
+         echo "CONFIG_PERF_THERMAL=m" >> "$DEFCONFIG"
               
 
       # 在内核源码和 KSU 准备完成后再获取 SUSFS，避免在前期集中拉取。
@@ -1902,6 +1914,13 @@ jobs:
               echo "退出码: $BUILD_STATUS"
             } >> "$LOG_FILE"
             exit "$BUILD_STATUS"
+
+    if [ -n "$KO" ]; then
+      mkdir -p "$ANYKERNEL3/modules"
+      cp "$KO" "$ANYKERNEL3/modules/CortexVoid-Kernel.ko"
+      echo "CortexVoid-Kernel.ko disalin ke AnyKernel3"
+    else
+      echo "::warning::CortexVoid-Kernel.ko tidak ditemu
 
       - name: 整理编译失败日志
         if: ${{ always() && steps.compile_kernel.outcome == 'failure' }}
