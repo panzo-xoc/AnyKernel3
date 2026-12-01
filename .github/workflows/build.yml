@@ -646,8 +646,6 @@ jobs:
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_writeback.py"
           echo "=== CPUFreq Schedutil ==="
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_schedutil.py"
-          echo "=== uClamp ==="
-          python3 "$GITHUB_WORKSPACE/perf_patches/patch_uclamp.py"
           echo "=== EEVDF Responsive ==="
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_eevdf_responsive.py"
           echo "=== Input Boost ==="
