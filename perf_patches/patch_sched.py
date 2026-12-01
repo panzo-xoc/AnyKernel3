@@ -11,8 +11,8 @@ PATCHES = [
         "sched_base_slice (750000→500000)"
     ),
     (
-        "__read_mostly unsigned int sysctl_sched_migration_cost\t= 500000UL;\n",
-        "__read_mostly unsigned int sysctl_sched_migration_cost\t= 250000UL;\n",
+        "const_debug unsigned int sysctl_sched_migration_cost = 500000UL;\n",
+        "const_debug unsigned int sysctl_sched_migration_cost = 250000UL;\n",
         "sched_migration_cost (500000→250000)"
     ),
 ]
@@ -39,3 +39,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+    
