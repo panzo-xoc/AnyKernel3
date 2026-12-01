@@ -633,7 +633,7 @@ jobs:
           fi
           
 
-           - name: 应用性能调优补丁
+      - name: 应用性能调优补丁
         working-directory: ${{ env.KERNEL_ROOT }}/common
         run: |
           echo "=== Scheduler ==="
