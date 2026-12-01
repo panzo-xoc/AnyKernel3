@@ -660,7 +660,7 @@ jobs:
         run: |
          MODULE_DIR="$KERNEL_ROOT/common/drivers/misc/perf_patches"
          mkdir -p "$MODULE_DIR"
-         cp "$GITHUB_WORKSPACE/perf_patches/cortex_pref.c" "$MODULE_DIR/"
+         cp "$GITHUB_WORKSPACE/perf_patches/cortex_pref.c" "$MODULE_DIR/CortexVoid-Kernel.c"
          cat > "$MODULE_DIR/Makefile" << 'EOF'
          obj-$(CONFIG_PERF_THERMAL) += CortexVoid-Kernel.o
          EOF
