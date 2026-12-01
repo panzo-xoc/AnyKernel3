@@ -7,9 +7,9 @@ ELEVATOR = pathlib.Path("block/elevator.c")
 
 DEFCONFIG_PATCHES = [
     (
-        "CONFIG_MQ_IOSCHED_DEADLINE=y\n",
-        "CONFIG_MQ_IOSCHED_DEADLINE=y\nCONFIG_DEFAULT_IOSCHED=\"mq-deadline\"\n",
-        "defconfig: DEFAULT_IOSCHED mq-deadline"
+        "CONFIG_IOSCHED_BFQ=y\n",
+        "CONFIG_IOSCHED_BFQ=y\nCONFIG_MQ_IOSCHED_DEADLINE=y\nCONFIG_DEFAULT_IOSCHED=\"mq-deadline\"\n",
+        "defconfig: add mq-deadline as default iosched"
     ),
 ]
 
@@ -18,11 +18,6 @@ ELEVATOR_PATCHES = [
         'static char chosen_elevator[ELV_NAME_MAX] = "none";\n',
         'static char chosen_elevator[ELV_NAME_MAX] = "mq-deadline";\n',
         "elevator.c: none→mq-deadline"
-    ),
-    (
-        'static char chosen_elevator[ELV_NAME_MAX] = "";\n',
-        'static char chosen_elevator[ELV_NAME_MAX] = "mq-deadline";\n',
-        "elevator.c: empty→mq-deadline"
     ),
 ]
 
