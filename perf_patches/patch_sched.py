@@ -6,9 +6,9 @@ TARGET = pathlib.Path("kernel/sched/fair.c")
 
 PATCHES = [
     (
-        "unsigned int sysctl_sched_base_slice\t\t= 700000ULL;\n",
-        "unsigned int sysctl_sched_base_slice\t\t= 500000ULL;\n",
-        "sched_base_slice (700000→500000)"
+        "unsigned int sysctl_sched_base_slice\t\t\t= 750000ULL;\n",
+        "unsigned int sysctl_sched_base_slice\t\t\t= 500000ULL;\n",
+        "sched_base_slice (750000→500000)"
     ),
     (
         "__read_mostly unsigned int sysctl_sched_migration_cost\t= 500000UL;\n",
