@@ -2,18 +2,18 @@
 
 import pathlib, sys
 
-TARGET = pathlib.Path("kernel/sched/cpufreq_schedutil.c")
+TARGET = pathlib.Path("include/linux/cpufreq.h")
 
 PATCHES = [
     (
-        "#define LATENCY_MULTIPLIER\t\t\t(1000)\n",
-        "#define LATENCY_MULTIPLIER\t\t\t(500)\n",
-        "LATENCY_MULTIPLIER (1000→500us)"
+        "#define LATENCY_MULTIPLIER\t\t(1000)\n",
+        "#define LATENCY_MULTIPLIER\t\t(500)\n",
+        "LATENCY_MULTIPLIER (1000→500)"
     ),
     (
         "#define LATENCY_MULTIPLIER (1000)\n",
         "#define LATENCY_MULTIPLIER (500)\n",
-        "LATENCY_MULTIPLIER fallback (1000→500us)"
+        "LATENCY_MULTIPLIER fallback (1000→500)"
     ),
 ]
 
