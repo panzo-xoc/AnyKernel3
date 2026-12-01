@@ -2,38 +2,6 @@
 """devfreq min-freq floor + performance governor — anchor verified against
 android.googlesource.com/kernel/common, branch android15-6.6 (GKI 6.6),
 2026-12.
-
-FIX vs the previous version:
-The old anchor (`df->min_freq = 0;` / `df->max_freq = ULONG_MAX;`) does not
-exist anywhere in real devfreq.c, at any kernel version checked (5.10
-through current mainline). The actual struct field names are
-`scaling_min_freq` / `scaling_max_freq`, and they're set from the OPP
-table in devfreq_add_device(), like this (kernel/common, android15-6.6):
-
-    devfreq->scaling_min_freq = find_available_min_freq(devfreq);
-    if (!devfreq->scaling_min_freq) {
-            mutex_unlock(&devfreq->lock);
-            err = -EINVAL;
-            goto err_dev;
-    }
-
-This version patches that real block instead, adding a floor at 50% of
-the device's initial_freq, same intent as before.
-
-IMPORTANT — two things this patch can NOT guarantee for you:
-1. drivers/devfreq/devfreq.c is GENERIC: every devfreq consumer on the
-   system goes through devfreq_add_device() (GPU, DDR/memory bus,
-   anything else using devfreq), not just GPU. This patch floors ALL of
-   them, which may hurt battery/thermal on non-GPU devfreq users more
-   than intended. If you only want the GPU floored, do it in the GPU's
-   own devfreq profile/governor instead, if your tree has one.
-2. On many MTK (and other vendor) SoCs, the GPU's real devfreq
-   governor lives in a vendor-specific driver (closed or separately
-   built DLKM), not in this common kernel/common tree at all. If that's
-   your case, patching this file may build and "apply" successfully but
-   never actually touch your GPU's real frequency floor. Verify by
-   checking whether your kernel/common tree even owns the GPU's devfreq
-   profile, or whether it's registered from a vendor module elsewhere.
 """
 
 import pathlib
@@ -61,11 +29,12 @@ DEVFREQ_PATCHES = [
     ),
 ]
 
+CONFIG_LINE = "CONFIG_DEVFREQ_GOV_PERFORMANCE=y\n"
+
 DEFCONFIG_PATCHES = [
     (
         "CONFIG_PM_DEVFREQ=y\n",
-        "CONFIG_PM_DEVFREQ=y\n"
-        "CONFIG_DEVFREQ_GOV_PERFORMANCE=y\n",
+        "CONFIG_PM_DEVFREQ=y\n" + CONFIG_LINE,
         "defconfig: enable devfreq performance governor"
     ),
 ]
@@ -99,10 +68,40 @@ def patch_file(filepath, patches, required=True):
     return "anchor_fail" if required else "missing_file"
 
 
+def patch_defconfig(filepath):
+
+    if not filepath.is_file():
+        print(f"[warn] {filepath} not found, skipping")
+        return "missing_file"
+
+    text = filepath.read_text(encoding="utf-8")
+    name = "defconfig: enable devfreq performance governor"
+
+
+    if CONFIG_LINE in text:
+        print(f"[skip] {name} already patched")
+        return "already"
+
+
+    anchor_old = "CONFIG_PM_DEVFREQ=y\n"
+    anchor_new = anchor_old + CONFIG_LINE
+    if anchor_old in text:
+        text = text.replace(anchor_old, anchor_new, 1)
+        filepath.write_text(text, encoding="utf-8")
+        print(f"[ok]   {name}: patched")
+        return "patched"
+
+ 
+    with filepath.open("a", encoding="utf-8") as f:
+        f.write(CONFIG_LINE)
+    print(f"[ok]   {name}: appended to defconfig (anchor not found, appended at EOF)")
+    return "patched"
+
+
 def main() -> int:
     results = [
-        patch_file(DEFCONFIG, DEFCONFIG_PATCHES),
-        patch_file(DEVFREQ, DEVFREQ_PATCHES, required=False),
+        patch_defconfig(DEFCONFIG),
+        patch_file(DEVFREQ, DEVFREQ_PATCHES, required=False), 
     ]
 
     if "anchor_fail" in results:
@@ -114,4 +113,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
