@@ -102,7 +102,7 @@ def patch_file(filepath, patches, required=True):
 def main() -> int:
     results = [
         patch_file(DEFCONFIG, DEFCONFIG_PATCHES),
-        patch_file(DEVFREQ, DEVFREQ_PATCHES),
+        patch_file(DEVFREQ, DEVFREQ_PATCHES, required=False),
     ]
 
     if "anchor_fail" in results:
@@ -114,4 +114,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-    
+
