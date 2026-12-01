@@ -655,7 +655,7 @@ jobs:
           echo "=== CPU Freq Lock ==="
           python3 "$GITHUB_WORKSPACE/perf_patches/patch_cpufreq_lock.py"
           echo "=== GPU Freq Lock ==="
-          python3 "$GITHUB_WORKSPACE/perf_patches/patch_gpu_freq.py"background: 
+          python3 "$GITHUB_WORKSPACE/perf_patches/patch_gpu_freq.py" 
               
 
       # 在内核源码和 KSU 准备完成后再获取 SUSFS，避免在前期集中拉取。
