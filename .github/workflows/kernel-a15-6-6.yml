@@ -31,7 +31,7 @@ on:
         description: "自定义内核版本名"
         required: false
         type: string
-        default: "-CortexEvo-V1"
+        default: "-CortexVoid-Release(Android15)"
 
       build_time:
         description: "自定义构建时间 (留空=自动获取当前北京时间)"
@@ -43,7 +43,7 @@ on:
         description: "KPM 功能（仅SukiSU-Nova支持，开启未修补）"
         required: true
         type: boolean
-        default: false
+        default: true
 
       droidspaces:
         description: "Droidspaces 容器支持"
@@ -79,13 +79,13 @@ on:
         description: "启用 Droidspaces 容器 NTSync 支持（需启用 Droidspaces）"
         required: false
         type: boolean
-        default: false
+        default: true
 
       use_zram:
         description: "启用 ZRAM 压缩算法"
         required: true
         type: boolean
-        default: false
+        default: true
 
       use_bbg:
         description: "启用 BBG 基带保护"
@@ -97,13 +97,13 @@ on:
         description: "启用 网络增强 (BBRv3 + IPSet + Qdisc + CIFS)"
         required: true
         type: boolean
-        default: false
+        default: true
 
       use_rekernel:
         description: "启用 Re-Kernel 驱动"
         required: false
         type: boolean
-        default: false
+        default: true
 
       use_nomount:
         description: "启用 NoMount 挂载元模块（需自行刷入配套模块）"
@@ -115,7 +115,7 @@ on:
         description: "应用 CVE-2026-43499 rtmutex 修复链"
         required: false
         type: boolean
-        default: false
+        default: true
 
       supp_op:
         description: "启用 一加 骁龙8 Elite/Gen5 支持"
@@ -138,7 +138,7 @@ on:
       version:
         required: false
         type: string
-        default: "CortexEvo-GKI-V1.0.0"
+        default: "-CortexVoid-Release-A15"
 
       build_time:
         required: false
@@ -156,17 +156,17 @@ on:
       use_net_enhance:
         required: true
         type: boolean
-        default: false
+        default: true
 
       use_kpm:
         required: false
         type: boolean
-        default: false
+        default: true
 
       use_rekernel:
         required: false
         type: boolean
-        default: false
+        default: true 
 
       use_nomount:
         required: false
@@ -176,7 +176,7 @@ on:
       cve_2026_43499_patch:
         required: false
         type: boolean
-        default: false
+        default: true
 
       ksu_mode:
         required: false
