@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Enable kernel-side uclamp support so foreground tasks can be clamped
-to higher-capacity CPUs more aggressively via userspace (cgroup/HAL).
-
-NOTE on the fix:
-The original script defined PATCHES / UCLAMP_PATCHES with old == new
-(no-op strings) and main() never called patch_file() on them at all —
-so running it changed nothing in core.c or sched.h, only printed a
-diagnostic. This version keeps that diagnostic (still useful as a
-sanity check) AND actually applies a real, idempotent change: it turns
-on CONFIG_UCLAMP_TASK / CONFIG_UCLAMP_TASK_GROUP in the defconfig,
-which is the actual prerequisite for uclamp-based foreground boosting
-to have any effect at all. Without these configs, any userspace
-uclamp.min tuning (cpuset/top-app group) is silently ignored by the
-kernel.
-"""
-
 import pathlib
 
 CORE = pathlib.Path("kernel/sched/core.c")
 DEFCONFIG = pathlib.Path("arch/arm64/configs/gki_defconfig")
+
+CORE_PATCHES = [
+    (
+        "DEFINE_STATIC_KEY_FALSE(sched_uclamp_used);\n",
+        "DEFINE_STATIC_KEY_FALSE(sched_uclamp_used);\n"
+        "EXPORT_SYMBOL_GPL(sched_uclamp_used);\n",
+        "core.c: export sched_uclamp_used for GKI ABI"
+    ),
+    (
+        "\tuc_eff = uclamp_eff_get(p, clamp_id);\n"
+        "\treturn (unsigned long)uc_eff.value;\n"
+        "}\n",
+        "\tuc_eff = uclamp_eff_get(p, clamp_id);\n"
+        "\treturn (unsigned long)uc_eff.value;\n"
+        "}\n"
+        "EXPORT_SYMBOL_GPL(uclamp_eff_value);\n",
+        "core.c: export uclamp_eff_value for GKI ABI"
+    ),
+]
 
 DEFCONFIG_PATCHES = [
     (
@@ -52,7 +55,6 @@ def patch_file(filepath, patches):
         text = text.replace(old, new, 1)
         print(f"[ok]   {name}: patched")
         changed = True
-        break
     if changed:
         filepath.write_text(text, encoding="utf-8")
 
@@ -65,16 +67,15 @@ def sanity_check_core():
     if "uclamp" in text:
         print("[ok]   uclamp support detected in core.c")
     else:
-        print("[warn] uclamp not found in core.c — this kernel may predate uclamp, "
-              "defconfig change below will be a no-op at runtime")
+        print("[warn] uclamp not found in core.c")
 
 
 def main() -> int:
     sanity_check_core()
+    patch_file(CORE, CORE_PATCHES)
     patch_file(DEFCONFIG, DEFCONFIG_PATCHES)
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-    
