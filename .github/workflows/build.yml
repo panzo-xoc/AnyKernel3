@@ -1915,12 +1915,19 @@ jobs:
             } >> "$LOG_FILE"
             exit "$BUILD_STATUS"
 
-    if [ -n "$KO" ]; then
-      mkdir -p "$ANYKERNEL3/modules"
-      cp "$KO" "$ANYKERNEL3/modules/CortexVoid-Kernel.ko"
-      echo "CortexVoid-Kernel.ko disalin ke AnyKernel3"
-    else
-      echo "::warning::CortexVoid-Kernel.ko tidak ditemu
+      - name: CortexVoid
+        run: |
+         KO=$(find "$KERNEL_ROOT/bazel-bin" -name "CortexVoid-Kernel.ko" 2>/dev/null | head -1)
+         if [ -z "$KO" ]; then
+            KO=$(find "$KERNEL_ROOT" -name "CortexVoid-Kernel.ko" 2>/dev/null | head -1)
+         fi
+         if [ -n "$KO" ]; then
+          mkdir -p "$ANYKERNEL3/modules"
+          cp "$KO" "$ANYKERNEL3/modules/CortexVoid-Kernel.ko"
+          echo "CortexVoid-Kernel.ko disalin ke AnyKernel3"
+         else
+          echo "::warning::CortexVoid-Kernel.ko tidak ditemukan, skip"
+          fi
 
       - name: 整理编译失败日志
         if: ${{ always() && steps.compile_kernel.outcome == 'failure' }}
