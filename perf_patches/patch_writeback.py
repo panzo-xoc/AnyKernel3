@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Tune dirty page writeback defaults for snappier I/O response."""
 
 import pathlib, sys
 
@@ -17,13 +16,13 @@ PATCHES = [
         "vm_dirty_ratio (20→10)"
     ),
     (
-        "unsigned int dirty_writeback_interval = 5 * 100;\n",
-        "unsigned int dirty_writeback_interval = 3 * 100;\n",
+        "unsigned int dirty_writeback_interval = 5 * 100; /* centiseconds */\n",
+        "unsigned int dirty_writeback_interval = 3 * 100; /* centiseconds */\n",
         "dirty_writeback_interval (500→300cs)"
     ),
     (
-        "unsigned int dirty_expire_interval = 30 * 100;\n",
-        "unsigned int dirty_expire_interval = 20 * 100;\n",
+        "unsigned int dirty_expire_interval = 30 * 100; /* centiseconds */\n",
+        "unsigned int dirty_expire_interval = 20 * 100; /* centiseconds */\n",
         "dirty_expire_interval (3000→2000cs)"
     ),
 ]
