@@ -37,7 +37,7 @@ DEFCONFIG_PATCHES = [
         "CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y\n",
         "CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y\n"
         "CONFIG_CPU_FREQ_GOV_PERFORMANCE=y\n",
-        "defconfig: add performance governor (not default)"
+        "defconfig: add performance governor (tidak jadi default)"
     ),
 ]
 
