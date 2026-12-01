@@ -20,14 +20,14 @@ FEATURES_PATCHES = [
 
 FAIR_PATCHES = [
     (
-        "unsigned int sysctl_sched_base_slice\t\t= 500000ULL;\n",
-        "unsigned int sysctl_sched_base_slice\t\t= 400000ULL;\n",
+        "unsigned int sysctl_sched_base_slice\t\t\t= 500000ULL;\n",
+        "unsigned int sysctl_sched_base_slice\t\t\t= 400000ULL;\n",
         "sched_base_slice (500000→400000)"
     ),
     (
-        "unsigned int sysctl_sched_base_slice\t\t= 700000ULL;\n",
-        "unsigned int sysctl_sched_base_slice\t\t= 400000ULL;\n",
-        "sched_base_slice (700000→400000) fallback"
+        "unsigned int sysctl_sched_base_slice\t\t\t= 750000ULL;\n",
+        "unsigned int sysctl_sched_base_slice\t\t\t= 400000ULL;\n",
+        "sched_base_slice (750000→400000) fallback"
     ),
 ]
 
