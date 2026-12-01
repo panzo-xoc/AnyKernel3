@@ -1,28 +1,19 @@
 #!/usr/bin/env python3
-"""Lower schedutil rate_limit_us so CPU frequency ramps up faster
-under sudden load bursts."""
 
 import pathlib, sys
 
-TARGET = pathlib.Path("drivers/cpufreq/schedutil.c")
+TARGET = pathlib.Path("kernel/sched/cpufreq_schedutil.c")
 
 PATCHES = [
-    # 5.10 / 5.15
     (
-        "\t\trate_limit_us = 1000;\n",
-        "\t\trate_limit_us = 500;\n",
-        "rate_limit_us single-CPU (1000→500us)"
+        "#define LATENCY_MULTIPLIER\t\t\t(1000)\n",
+        "#define LATENCY_MULTIPLIER\t\t\t(500)\n",
+        "LATENCY_MULTIPLIER (1000→500us)"
     ),
     (
-        "\t\trate_limit_us = 500;\n",
-        "\t\trate_limit_us = 200;\n",
-        "rate_limit_us multi-CPU (500→200us)"
-    ),
-    # 6.1 / 6.6
-    (
-        "\tsg_policy->tunables->rate_limit_us = LATENCY_MULTIPLIER;\n",
-        "\tsg_policy->tunables->rate_limit_us = LATENCY_MULTIPLIER / 2;\n",
-        "rate_limit_us via LATENCY_MULTIPLIER (→/2)"
+        "#define LATENCY_MULTIPLIER (1000)\n",
+        "#define LATENCY_MULTIPLIER (500)\n",
+        "LATENCY_MULTIPLIER fallback (1000→500us)"
     ),
 ]
 
@@ -42,6 +33,7 @@ def main() -> int:
         text = text.replace(old, new, 1)
         print(f"[ok]   {name}: patched")
         changed = True
+        break
     if changed:
         TARGET.write_text(text, encoding="utf-8")
     return 0
